@@ -11,6 +11,9 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+/// Fork addition: the setting key of the Pine evaluation deadline, in seconds.
+const PINE_DEADLINE_KEY: &str = "pine_deadline_seconds";
+
 pub mod alert;
 pub mod asset_store;
 pub mod candle_archive;
@@ -532,6 +535,20 @@ impl Store {
         let value = f()?;
         part.keep()?;
         Ok(value)
+    }
+
+    // MARK: Settings
+
+    /// The Pine evaluation deadline the settings chose, in seconds; 10 when none was saved.
+    /// Fork addition: the upstream deadline is a fixed 10 s.
+    pub fn pine_deadline_seconds(&self) -> f64 {
+        self.setting::<f64>(PINE_DEADLINE_KEY)
+            .filter(|seconds| seconds.is_finite() && *seconds > 0.0)
+            .unwrap_or(10.0)
+    }
+
+    pub fn set_pine_deadline_seconds(&self, seconds: f64) -> rusqlite::Result<()> {
+        self.set_setting(PINE_DEADLINE_KEY, &seconds)
     }
 
     // MARK: Settings

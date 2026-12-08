@@ -188,6 +188,8 @@ pub enum SettingsAction {
     Form(FormAction),
     /// The Network page changed the proxy.
     Network(crate::ui::settings::network::NetworkAction),
+    /// A deadline choice on the Pine Studio page was picked. Fork addition.
+    SetPineDeadline(f64),
     /// The Graphics page changed how frames are presented or which backend to start with.
     Graphics(crate::ui::settings::graphics::GraphicsAction),
     /// An update was swapped in and a helper will reopen the app: quit now.
@@ -513,12 +515,37 @@ pub fn show(
             actions.extend(graphics_actions.into_iter().map(SettingsAction::Graphics));
         }
         SettingsSection::PineStudio => {
+            let mut deadline_action: Option<f64> = None;
             crate::ui::settings::pine_studio::page(
                 &mut page,
                 section,
                 &mut state.pine_studio,
                 input.editor_themes,
             );
+            page_shell(
+                &mut page,
+                section,
+                tr!("How long a script may run before DegenView stops it."),
+                |ui| {
+                    ui.horizontal(|ui| {
+                        for seconds in [10.0, 30.0, 60.0, 120.0, 300.0] {
+                            let picked = (crate::pine::syntax::token::deadline_seconds_setting()
+                                - seconds)
+                                .abs()
+                                < 0.01;
+                            if ui
+                                .selectable_label(picked, format!("{} s", seconds as i32))
+                                .clicked()
+                            {
+                                deadline_action = Some(seconds);
+                            }
+                        }
+                    });
+                },
+            );
+            if let Some(seconds) = deadline_action {
+                actions.push(SettingsAction::SetPineDeadline(seconds));
+            }
         }
         SettingsSection::Alpaca => {
             page_shell(

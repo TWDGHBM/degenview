@@ -228,6 +228,7 @@ impl DegenViewApp {
         );
         crate::service::archive::launch();
         background::adopt_script_favorites(&store);
+        crate::pine::syntax::token::set_deadline_seconds_override(store.pine_deadline_seconds());
         native_bridge::install(&creation.egui_ctx);
         if crate::ui::window::chrome::rounded_corners()
             && let Some(render_state) = creation.wgpu_render_state.as_ref()

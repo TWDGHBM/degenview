@@ -311,6 +311,11 @@ impl SettingsHost {
                 SettingsAction::Tiingo(action) => self.apply_tiingo(action, store, ctx),
                 SettingsAction::Snapshots(action) => self.apply_snapshots(action, store),
                 SettingsAction::Network(action) => self.apply_network(action, store, ctx),
+                // Fork addition: the Pine evaluation deadline, saved and applied at once.
+                SettingsAction::SetPineDeadline(seconds) => {
+                    let _ = store.set_pine_deadline_seconds(seconds);
+                    crate::pine::syntax::token::set_deadline_seconds_override(seconds);
+                }
                 SettingsAction::Graphics(action) => self.apply_graphics(action, store, &mut out),
                 SettingsAction::Form(action) => self.forms.apply(store, action),
                 SettingsAction::SetTheme(theme) => {

@@ -1,6 +1,7 @@
 //! Token and source-location types shared by the lexer, parser and diagnostics.
 
 use serde::{Deserialize, Serialize};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -150,6 +151,25 @@ pub struct Limits {
     pub deadline_seconds: f64,
 }
 
+/// The evaluation deadline a script is given, in seconds, as the settings chose (0 until the
+/// setting is read at startup). Fork addition: the upstream deadline is a fixed 10 s.
+static DEADLINE_SECONDS: AtomicU64 = AtomicU64::new(0);
+
+/// Overrides the evaluation deadline for every later run. Call again to change it.
+pub fn set_deadline_seconds_override(seconds: f64) {
+    DEADLINE_SECONDS.store(seconds.to_bits(), Ordering::Relaxed);
+}
+
+/// The effective evaluation deadline, in seconds: the setting, or the default 10 s.
+pub fn deadline_seconds_setting() -> f64 {
+    deadline_seconds_override().unwrap_or(10.0)
+}
+
+fn deadline_seconds_override() -> Option<f64> {
+    let seconds = f64::from_bits(DEADLINE_SECONDS.load(Ordering::Relaxed));
+    (seconds.is_finite() && seconds > 0.0).then_some(seconds)
+}
+
 impl Default for Limits {
     fn default() -> Self {
         Self {
@@ -160,7 +180,7 @@ impl Default for Limits {
             ast_nodes: 100_000,
             instructions_per_bar: 20_000_000,
             call_depth: 64,
-            deadline_seconds: 10.0,
+            deadline_seconds: deadline_seconds_override().unwrap_or(10.0),
         }
     }
 }
