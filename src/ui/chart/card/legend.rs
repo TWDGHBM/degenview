@@ -179,12 +179,13 @@ impl ChartCard {
             _ => Vec::new(),
         };
         // A mark reports the live run, which a picture does not show.
+        let error = self
+            .pine_status(instance.id)
+            .and_then(|status| status.error)
+            .map(|d| d.message.clone());
         let mark = if data.scripts.is_some() {
             None
-        } else if self
-            .pine_status(instance.id)
-            .is_some_and(|status| status.error.is_some())
-        {
+        } else if error.is_some() {
             Some(Mark::Warning)
         } else {
             self.pine_busy(instance.id, Instant::now())
@@ -199,6 +200,7 @@ impl ChartCard {
             visible: instance.visible,
             pending: false,
             mark,
+            error,
             has_settings: true,
             has_source: instance.saved_script_id().is_some(),
         }
@@ -275,6 +277,7 @@ fn pending_row(id: u64, name: &str) -> Row {
         visible: true,
         pending: true,
         mark: Some(Mark::Busy),
+        error: None,
         has_settings: false,
         has_source: false,
     }

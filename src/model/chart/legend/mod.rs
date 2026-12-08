@@ -54,6 +54,8 @@ pub struct Row {
     /// The script waits for its inputs and is not on the chart yet: it can only be taken off.
     pub pending: bool,
     pub mark: Option<Mark>,
+    /// The runtime error behind a `Mark::Warning`, for the tooltip.
+    pub error: Option<String>,
     pub has_settings: bool,
     /// Whether its source can be opened in the editor.
     pub has_source: bool,
@@ -105,6 +107,7 @@ pub fn built_in_row(
         visible,
         pending: false,
         mark: None,
+        error: None,
         has_settings: kind == BuiltIn::Ema,
         has_source: false,
     }

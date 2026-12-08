@@ -217,12 +217,22 @@ fn paint_name(ui: Option<&Ui>, painter: &egui::Painter, row: &Row, set: &Set, pl
         write(inputs, x);
     }
     match row.mark {
-        Some(Mark::Warning) => icons::paint(
-            painter,
-            mark_at(set, place),
-            Icon::TriangleFill,
-            kit::ORANGE,
-        ),
+        Some(Mark::Warning) => {
+            icons::paint(
+                painter,
+                mark_at(set, place),
+                Icon::TriangleFill,
+                kit::ORANGE,
+            );
+            // The tooltip needs a response area, so it can only show in a live pass.
+            if let Some(ui) = ui {
+                let text = row.error.clone().unwrap_or_else(|| {
+                    crate::i18n::tr!("The script stopped early with an error.")
+                });
+                ui.allocate_rect(mark_at(set, place), egui::Sense::hover())
+                    .on_hover_text(text);
+            }
+        }
         // A still picture has no run to watch.
         Some(Mark::Busy) => {
             if let Some(ui) = ui {
