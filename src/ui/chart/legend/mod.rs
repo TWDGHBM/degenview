@@ -218,7 +218,12 @@ fn paint_name(ui: Option<&Ui>, painter: &egui::Painter, row: &Row, set: &Set, pl
     }
     match row.mark {
         Some(Mark::Warning) => {
-            icons::paint(painter, mark_at(set, place), Icon::TriangleFill, kit::ORANGE);
+            icons::paint(
+                painter,
+                mark_at(set, place),
+                Icon::TriangleFill,
+                kit::ORANGE,
+            );
             // The tooltip needs a response area, so it can only show in a live pass.
             if let Some(ui) = ui {
                 if let Some(text) = &row.error {
