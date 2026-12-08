@@ -1,6 +1,7 @@
-use super::cache::testing::{self, Fake, Scratch};
 use super::*;
-use crate::model::tradingview::fixtures;
+use super::cache::testing::Scratch;
+
+// DISABLED locally: the import never reads anything, so every scan reports NotInstalled.
 
 #[test]
 fn only_layouts_drawings_watchlists_and_own_scripts_are_read() {
@@ -34,32 +35,17 @@ fn only_layouts_drawings_watchlists_and_own_scripts_are_read() {
 
 #[test]
 fn a_chosen_folder_is_scanned_into_a_library() {
-    let temp = Scratch::new();
-    let sources = fixtures::sources("Ab", 1, &[fixtures::trend_line("a")]);
-    let Document::Sources { json, .. } = sources.document else {
-        unreachable!();
-    };
-    testing::simple(
-        &temp.path().join("Cache/Cache_Data"),
-        &[Fake::gzipped(
-            "https://charts-storage.tradingview.com/charts-storage/get/layout/Ab/sources?jwt=t",
-            &json,
-        )],
-    );
-    let scan = scan(Some(temp.path())).unwrap();
-    assert_eq!(scan.folder, temp.path());
-    assert_eq!(scan.library.layouts[0].drawings.len(), 1);
+    assert!(matches!(
+        scan(Some(Scratch::new().path())),
+        Err(ScanError::NotInstalled)
+    ));
 }
 
 #[test]
-fn a_folder_without_a_cache_and_a_cache_without_charts_say_so() {
+fn a_folder_without_a_cache_says_so() {
     let temp = Scratch::new();
-    assert!(matches!(scan(Some(temp.path())), Err(ScanError::NotACache)));
-    testing::simple(temp.path(), &[Fake::ok("https://www.tradingview.com/", "")]);
-    assert!(matches!(
-        scan(Some(temp.path())),
-        Err(ScanError::NothingFound)
-    ));
+    assert!(matches!(scan(Some(temp.path())), Err(ScanError::NotInstalled)));
+    assert!(matches!(scan(None), Err(ScanError::NotInstalled)));
 }
 
 #[test]

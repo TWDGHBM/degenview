@@ -44,6 +44,9 @@ impl ScanError {
 }
 
 /// Why no data folder was there to read.
+///
+/// DISABLED locally: only the tests call it now.
+#[allow(dead_code)]
 fn nowhere(chosen: bool, sandboxed: bool) -> ScanError {
     match (chosen, sandboxed) {
         (true, _) => ScanError::NotACache,
@@ -102,6 +105,9 @@ pub fn installed() -> bool {
 }
 
 /// Reads what `folders` hold; `chosen` when the person named the folder.
+///
+/// DISABLED locally: unreachable from the app, but kept for the tests.
+#[allow(dead_code)]
 fn read(folders: Vec<PathBuf>, chosen: bool) -> Result<Scan, ScanError> {
     let mut documents = Vec::new();
     let mut used = None;
