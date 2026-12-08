@@ -531,7 +531,11 @@ fn show_row(
             outcome.status_menu = name.interact_pointer_pos();
         }
     }
-    name.on_hover_text(&row.full_title);
+    let tooltip = match &row.error {
+        Some(message) => format!("{}\n\n{}", row.full_title, message),
+        None => row.full_title.clone(),
+    };
+    name.on_hover_text(tooltip);
 
     if !open {
         paint_resting(Some(ui), painter, row, &rest, place, look);
