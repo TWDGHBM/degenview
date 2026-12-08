@@ -224,7 +224,7 @@ fn paint_name(ui: Option<&Ui>, painter: &egui::Painter, row: &Row, set: &Set, pl
                 if let Some(text) = &row.error {
                     let rect = mark_at(set, place);
                     let response = ui.allocate_rect(rect, egui::Sense::hover());
-                    response.on_hover_text(text);
+                    response.on_hover_text(text.clone());
                 }
             }
         }
