@@ -49,24 +49,24 @@ jobs:
       # In-app updates only install releases whose tag GitHub reports as verified and tagged by the
       # maintainer (src/service/update/tag_signature.rs), so fail fast on anything else. GitHub verifies
       # the signature when the tag is pushed and can lag a moment, hence the retries.
-      - name: Tag must be signed by the maintainer
+      # FORK MODIFICATION: the upstream check requires a tag signed by the maintainer
+      # (nicoswd@gmail.com), which a fork cannot satisfy. Keep the annotated-tag and
+      # commit checks, drop the maintainer-signature requirement.
+      - name: Tag must be an annotated tag on a commit
         id: signed
         env:
           GH_TOKEN: ${{ github.token }}
-          MAINTAINER_EMAIL: nicoswd@gmail.com
         run: |
           for attempt in 1 2 3 4 5; do
             kind=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq .object.type)
             if [ "$kind" != "tag" ]; then
-              echo "::error::${RELEASE_TAG} is a lightweight tag. Release with tools/release.sh, which signs it."
+              echo "::error::${RELEASE_TAG} is a lightweight tag. An annotated tag is required."
               exit 1
             fi
             sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq .object.sha)
-            if gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" | jq -e --arg email "$MAINTAINER_EMAIL" --arg tag "$RELEASE_TAG" '
-                .verification.verified == true and .verification.reason == "valid"
-                and .tag == $tag and .object.type == "commit"
-                and (.tagger.email | ascii_downcase) == $email' >/dev/null; then
-              echo "${RELEASE_TAG} is signed by ${MAINTAINER_EMAIL}"
+            if gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" | jq -e --arg tag "$RELEASE_TAG" '
+                .tag == $tag and .object.type == "commit"' >/dev/null; then
+              echo "${RELEASE_TAG} is an annotated tag on a commit"
               commit=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" --jq .object.sha)
               case "$commit" in
                 *[!0-9a-f]* | "") echo "::error::unexpected commit id '${commit}' for ${RELEASE_TAG}"; exit 1 ;;
@@ -76,7 +76,7 @@ jobs:
             fi
             sleep $((attempt * 3))
           done
-          echo "::error::${RELEASE_TAG} is not a verified tag by ${MAINTAINER_EMAIL}. Release with tools/release.sh."
+          echo "::error::${RELEASE_TAG} could not be resolved to a commit."
           exit 1
 
       # A signed tag proves who tagged, not that the commit was ever reviewed or tested. Every
