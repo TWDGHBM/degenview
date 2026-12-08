@@ -15,6 +15,7 @@ fn a_script_row_tooltip_can_open_with_the_visibility_button_present() {
         visible: true,
         pending: false,
         mark: None,
+        error: None,
         has_settings: true,
         has_source: true,
     };
@@ -77,6 +78,7 @@ fn a_long_name_never_pushes_a_rows_buttons_past_the_plot() {
                     visible,
                     pending: false,
                     mark: None,
+                    error: None,
                     has_settings: true,
                     has_source: true,
                 }],

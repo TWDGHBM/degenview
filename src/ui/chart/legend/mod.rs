@@ -200,7 +200,13 @@ fn mark_at(set: &Set, place: Rect) -> Rect {
 }
 
 /// The name, inputs and mark of a row at `place`.
-fn paint_name(ui: Option<&Ui>, painter: &egui::Painter, row: &Row, set: &Set, place: Rect) {
+fn paint_name(
+    ui: Option<&mut Ui>,
+    painter: &egui::Painter,
+    row: &Row,
+    set: &Set,
+    place: Rect,
+) {
     let mut x = place.left() + PAD;
     let mid = place.center().y;
     let write = |galley: &Arc<Galley>, x: f32| {
@@ -247,7 +253,7 @@ fn paint_name(ui: Option<&Ui>, painter: &egui::Painter, row: &Row, set: &Set, pl
 
 /// A row at rest: its patch of the chart's background, name and values.
 fn paint_resting(
-    ui: Option<&Ui>,
+    ui: Option<&mut Ui>,
     painter: &egui::Painter,
     row: &Row,
     set: &Set,
