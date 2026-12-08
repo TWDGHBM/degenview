@@ -1,6 +1,36 @@
 {
   "versions": [
     {
+      "version": "0.6.0-tieoyam.2",
+      "date": "2026-12-08",
+      "changes": [
+        {
+          "kind": "new",
+          "rank": 9,
+          "text": {
+            "en": "The legend's warning mark on a stopped script now shows the error message when the pointer rests on it.",
+            "de": "Die Warnmarkierung in der Seitenleiste eines gestoppten Skripts zeigt jetzt die Fehlermeldung an, wenn der Zeiger darauf ruht.",
+            "es": "La marca de advertencia de la leyenda de un script detenido ahora muestra el mensaje de error al pasar el puntero por ella.",
+            "ru": "Предупреждающий знак в легенде остановленного скрипта теперь показывает сообщение об ошибке при наведении на него указателя.",
+            "zh": "指标图例中已停止脚本的警告标记，现在鼠标悬停其上时会显示错误信息。",
+            "hi": "रुके हुए स्�क्रिप्ट के लिए लेजेंड की चेतावनी का नि�शान अब पॉइंटर उस पर रहने पर त्रुटि का संदेश दिखा�ता है।"
+          }
+        },
+        {
+          "kind": "fixed",
+          "rank": 9,
+          "text": {
+            "en": "The import of a TradingView desktop app's data was removed from this fork, so nothing reads that app's cache any more.",
+            "de": "Der Import der Daten der TradingView-Desktop-App wurde in diesem Fork entfernt, sodass deren Cache nicht mehr gelesen wird.",
+            "es": "En este fork se eliminó la importación de los datos de la app de escritorio de TradingView, por lo que ya no se lee su caché.",
+            "ru": "В этой копии удалён импорт данных десктоп-приложения TradingView, поэтому его кэш больше не читается.",
+            "zh": "此分支移除了对 TradingView 桌面版数据的导入功能，不再读取该应用的缓存。",
+            "hi": "इस फ़ॉर्क में ट्रे�डिंगव्यू डे�स्कटॉप ऐप के डेटा का इंपोर्ट हटा दिया गया है, ताकि उस ऐप का कैश अब न पढ़ा जाए।"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.6.0-rc.47",
       "date": "2026-12-08",
       "changes": [
