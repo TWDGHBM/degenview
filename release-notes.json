@@ -1,6 +1,24 @@
 {
   "versions": [
     {
+      "version": "0.6.0-tieoyam.3",
+      "date": "2026-12-08",
+      "changes": [
+        {
+          "kind": "fixed",
+          "rank": 9,
+          "text": {
+            "en": "Hovering over a stopped script's row in the legend now shows its error message, instead of only the warning mark carrying it.",
+            "de": "Das Überfahren der Zeile eines gestoppten Skripts in der Seitenleiste zeigt jetzt seine Fehlermeldung, statt sie nur der Warnmarkierung zu überlassen.",
+            "es": "Al pasar el puntero sobre la fila de un script detenido en la leyenda ahora se muestra su mensaje de error, en lugar de dejarlo solo en la marca de advertencia.",
+            "ru": "При наведении на строку остановленного скрипта в легенде теперь показывается сообщение об ошибке, а не только предупреждающий знак.",
+            "zh": "图例中已停止脚本的整行悬停提示现在会显示其错误信息，而不是只有警告标记携带。",
+            "hi": "लेजेंड में रुके हुए स्क्रिप्ट की पंक्ति पर होवर करने पर अब उसका त्रुटि संदेश दिखता है, के�वल चेतावनी निशान तक सीमित नहीं।"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.6.0-tieoyam.2",
       "date": "2026-12-08",
       "changes": [
