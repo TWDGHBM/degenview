@@ -85,12 +85,10 @@ pub struct Scan {
 }
 
 /// Reads the app's data: `chosen`, or where the app keeps it.
-pub fn scan(chosen: Option<&Path>) -> Result<Scan, ScanError> {
-    let folders = match chosen {
-        Some(folder) => vec![folder.to_owned()],
-        None => locate::data_folders(&locate::Environment::current()),
-    };
-    read(folders, chosen.is_some())
+///
+/// DISABLED locally: the import is turned off, so nothing is ever read from TradingView's cache.
+pub fn scan(_chosen: Option<&Path>) -> Result<Scan, ScanError> {
+    Err(ScanError::NotInstalled)
 }
 
 /// Whether the TradingView desktop app has a data folder on this computer. Only the folder's
@@ -98,7 +96,9 @@ pub fn scan(chosen: Option<&Path>) -> Result<Scan, ScanError> {
 /// reading anything of TradingView's. The cache is read by [`scan`] and by nothing else, once the
 /// person has asked for the import. Why, and the rules for this check: [`locate::installed`].
 pub fn installed() -> bool {
-    locate::installed(&locate::Environment::current())
+    // DISABLED locally: pretend the TradingView app is never installed, so the import is never
+    // offered.
+    false
 }
 
 /// Reads what `folders` hold; `chosen` when the person named the folder.

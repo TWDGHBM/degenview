@@ -11,18 +11,23 @@ use std::sync::Arc;
 
 impl ChartWorkspace {
     /// Opens the import, unless this tab already has it open.
-    pub fn open_tradingview_import(&mut self, start: Start, ctx: &egui::Context) {
-        if self.tradingview.is_some() {
-            return;
+    pub fn open_tradingview_import(&mut self, _start: Start, _ctx: &egui::Context) {
+        // DISABLED locally: the import entry points do nothing.
+        return;
+        #[allow(unreachable_code)]
+        {
+            if self.tradingview.is_some() {
+                return;
+            }
+            setup::mark_seen(&self.store, &[StepKey::TradingView]);
+            let targets = Targets {
+                store: self.store.clone(),
+                watchlist: Arc::clone(&self.watchlist),
+                scripts: Arc::new(ScriptStore::default_location),
+            };
+            self.tradingview = Some(TradingViewImport::open(targets, _start, _ctx));
+            _ctx.request_repaint();
         }
-        setup::mark_seen(&self.store, &[StepKey::TradingView]);
-        let targets = Targets {
-            store: self.store.clone(),
-            watchlist: Arc::clone(&self.watchlist),
-            scripts: Arc::new(ScriptStore::default_location),
-        };
-        self.tradingview = Some(TradingViewImport::open(targets, start, ctx));
-        ctx.request_repaint();
     }
 
     /// Whether a sheet that takes the whole keyboard is over the charts.
