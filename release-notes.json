@@ -1,6 +1,24 @@
 {
   "versions": [
     {
+      "version": "0.6.0-tieoyam.5",
+      "date": "2026-12-09",
+      "changes": [
+        {
+          "kind": "fixed",
+          "rank": 10,
+          "text": {
+            "en": "The script evaluation deadline choice now sits inside the Pine Studio page, next to the theme settings.",
+            "de": "Die Wahl des Skript-Zeitlimits steht jetzt innerhalb der Pine-Studio-Seite, neben den Design-Einstellungen.",
+            "es": "La opción de límite de evaluación de scripts ahora está dentro de la página de Pine Studio, junto a los ajustes de tema.",
+            "ru": "Выбор лимита выполнения скриптов теперь находится на странице Pine Studio, рядом с настройками темы.",
+            "zh": "脚本执行时限选项现在移入 Pine Studio 页面内部，与主题设置并列。",
+            "hi": "स्क्रिप्ट समय सीमा का विकल्प अब पाइन स्टूडियो पेज के अंदर है।"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.6.0-tieoyam.4",
       "date": "2026-12-09",
       "changes": [
