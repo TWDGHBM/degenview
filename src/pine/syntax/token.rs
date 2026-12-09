@@ -160,11 +160,6 @@ pub fn set_deadline_seconds_override(seconds: f64) {
     DEADLINE_SECONDS.store(seconds.to_bits(), Ordering::Relaxed);
 }
 
-/// The effective evaluation deadline, in seconds: the setting, or the default 10 s.
-pub fn deadline_seconds_setting() -> f64 {
-    deadline_seconds_override().unwrap_or(10.0)
-}
-
 fn deadline_seconds_override() -> Option<f64> {
     let seconds = f64::from_bits(DEADLINE_SECONDS.load(Ordering::Relaxed));
     (seconds.is_finite() && seconds > 0.0).then_some(seconds)

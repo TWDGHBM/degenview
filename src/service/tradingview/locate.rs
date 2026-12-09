@@ -1,5 +1,9 @@
 //! Where the TradingView desktop app keeps its data on each platform, and the cache inside it.
 
+// DISABLED locally: the import never reaches this module, so its items are dead. Kept for an
+// easy re-enable and for the tests.
+#![allow(dead_code)]
+
 use super::cache;
 use std::path::{Path, PathBuf};
 

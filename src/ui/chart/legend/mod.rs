@@ -225,12 +225,12 @@ fn paint_name(ui: Option<&mut Ui>, painter: &egui::Painter, row: &Row, set: &Set
                 kit::ORANGE,
             );
             // The tooltip needs a response area, so it can only show in a live pass.
-            if let Some(ui) = ui {
-                if let Some(text) = &row.error {
-                    let rect = mark_at(set, place);
-                    let response = ui.allocate_rect(rect, egui::Sense::hover());
-                    response.on_hover_text(text.clone());
-                }
+            if let Some(ui) = ui
+                && let Some(text) = &row.error
+            {
+                let rect = mark_at(set, place);
+                let response = ui.allocate_rect(rect, egui::Sense::hover());
+                response.on_hover_text(text.clone());
             }
         }
         // A still picture has no run to watch.
