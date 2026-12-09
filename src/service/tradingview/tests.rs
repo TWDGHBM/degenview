@@ -1,5 +1,5 @@
-use super::*;
 use super::cache::testing::Scratch;
+use super::*;
 
 // DISABLED locally: the import never reads anything, so every scan reports NotInstalled.
 
@@ -44,7 +44,10 @@ fn a_chosen_folder_is_scanned_into_a_library() {
 #[test]
 fn a_folder_without_a_cache_says_so() {
     let temp = Scratch::new();
-    assert!(matches!(scan(Some(temp.path())), Err(ScanError::NotInstalled)));
+    assert!(matches!(
+        scan(Some(temp.path())),
+        Err(ScanError::NotInstalled)
+    ));
     assert!(matches!(scan(None), Err(ScanError::NotInstalled)));
 }
 
