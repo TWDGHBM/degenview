@@ -229,7 +229,11 @@ impl DegenViewApp {
         crate::service::archive::launch();
         background::adopt_script_favorites(&store);
         crate::pine::syntax::token::set_deadline_seconds_override(
-            store.lock().ok().map(|store| store.pine_deadline_seconds()).unwrap_or(10.0),
+            store
+                .lock()
+                .ok()
+                .map(|store| store.pine_deadline_seconds())
+                .unwrap_or(10.0),
         );
         native_bridge::install(&creation.egui_ctx);
         if crate::ui::window::chrome::rounded_corners()
