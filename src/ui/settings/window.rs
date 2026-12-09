@@ -529,10 +529,9 @@ pub fn show(
                 |ui| {
                     ui.horizontal(|ui| {
                         for seconds in [10.0, 30.0, 60.0, 120.0, 300.0] {
-                            let picked = (crate::pine::syntax::token::deadline_seconds_setting()
-                                - seconds)
-                                .abs()
-                                < 0.01;
+                            let current =
+                                crate::pine::syntax::token::deadline_seconds_setting();
+                            let picked = (current - seconds).abs() < 0.01;
                             if ui
                                 .selectable_label(picked, format!("{} s", seconds as i32))
                                 .clicked()
