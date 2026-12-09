@@ -1,6 +1,24 @@
 {
   "versions": [
     {
+      "version": "0.6.0-tieoyam.4",
+      "date": "2026-12-09",
+      "changes": [
+        {
+          "kind": "new",
+          "rank": 9,
+          "text": {
+            "en": "Settings ▸ Pine Studio gains a script evaluation deadline choice (10/30/60/120/300 s).",
+            "de": "Settings ▸ Pine Studio erhält eine Wahl zur Skript-Zeitlimit (10/30/60/120/300 s).",
+            "es": "Ajustes ▸ Pine Studio añade una opción de límite de evaluación de scripts (10/30/60/120/300 s).",
+            "ru": "В настройках Pine Studio появился выбор лимита выполнения скриптов (10/30/60/120/300 с).",
+            "zh": "设置页的 Pine Studio 中新增脚本执行时限选项（10/30/60/120/300 秒）。",
+            "hi": "से�टिंग्स के पा�इन स्�टूडियो मे܄ स्क्रि�प्ट समय सीम का विकल्प जोड़ा गया है (10/30/60/120/300 से܄के charmingंड)।"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.6.0-tieoyam.3",
       "date": "2026-12-08",
       "changes": [
