@@ -705,11 +705,13 @@ mod tests {
     }
 
     /// `release.yml` publishes exactly the names the updater looks for.
+    ///
+    /// FORK MODIFICATION: the macOS build was dropped from the matrix, so its asset is no
+    /// longer expected here.
     #[test]
     fn the_workflow_publishes_every_asset_the_updater_picks() {
         let workflow = include_str!("../../../.github/workflows/release.yml");
         for suffix in [
-            "macos-arm64.zip",
             "windows-x64.zip",
             "windows-arm64.zip",
             "linux-x64.tar.gz",
