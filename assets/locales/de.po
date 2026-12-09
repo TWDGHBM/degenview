@@ -7298,6 +7298,14 @@ msgstr "So wurde gemessen"
 #: src/ui/webhook/settings.rs
 msgid "How it works"
 msgstr "So funktioniert es"
+#: src/ui/settings/pine_studio/mod.rs
+msgid "Script Evaluation Deadline"
+msgstr "Zeitlimit für die Skriptausführung"
+
+#: src/ui/settings/pine_studio/mod.rs
+msgid "How long a script may run before DegenView stops it. Applies to new runs at once."
+msgstr "Wie lange ein Skript laufen darf, bevor DegenView es stoppt. Gilt sofort für neue Läufe."
+
 
 #: src/ui/drawing/properties/style.rs
 msgid "How long the arrow spans."

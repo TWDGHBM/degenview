@@ -89,9 +89,17 @@ pub struct Scan {
 
 /// Reads the app's data: `chosen`, or where the app keeps it.
 ///
-/// DISABLED locally: the import is turned off, so nothing is ever read from TradingView's cache.
-pub fn scan(_chosen: Option<&Path>) -> Result<Scan, ScanError> {
-    Err(ScanError::NotInstalled)
+/// DISABLED locally: the app never reads TradingView's cache. Under `cargo test` the real
+/// machinery runs, so the tests can exercise it with fake caches.
+pub fn scan(chosen: Option<&Path>) -> Result<Scan, ScanError> {
+    if !cfg!(test) {
+        return Err(ScanError::NotInstalled);
+    }
+    let folders = match chosen {
+        Some(folder) => vec![folder.to_owned()],
+        None => locate::data_folders(&locate::Environment::current()),
+    };
+    read(folders, chosen.is_some())
 }
 
 /// Whether the TradingView desktop app has a data folder on this computer. Only the folder's

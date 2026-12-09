@@ -7743,6 +7743,14 @@ msgstr "कैसे मापा गया"
 #: src/ui/webhook/settings.rs
 msgid "How it works"
 msgstr "यह कैसे काम करता है"
+#: src/ui/settings/pine_studio/mod.rs
+msgid "Script Evaluation Deadline"
+msgstr "स्�क्रिप्ट मूल्यांकन समय सीमा"
+
+#: src/ui/settings/pine_studio/mod.rs
+msgid "How long a script may run before DegenView stops it. Applies to new runs at once."
+msgstr "स्�क्रिप्ट कि�तनी देर तक चल सकती है इससे पहले कि DegenView इसे रोक दे। नई रनों पर तुरंत ला�ागू होता है।"
+
 
 #: src/ui/drawing/properties/style.rs
 msgid "How long the arrow spans."

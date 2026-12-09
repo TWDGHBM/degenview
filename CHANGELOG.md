@@ -4,6 +4,28 @@ What changed for people who use DegenView, release by release, newest first. `to
 each section from the fragments in `changes/` when it cuts the release, and the app shows the
 sections between your version and the one on offer before it updates.
 
+## 0.6.0-tieoyam.4 (2026-12-09)
+
+### New
+
+- Settings ▸ Pine Studio gains a script evaluation deadline choice (10/30/60/120/300 s).
+
+## 0.6.0-tieoyam.3 (2026-12-08)
+
+### Fixed
+
+- Hovering over a stopped script's row in the legend now shows its error message, instead of only the warning mark carrying it.
+
+## 0.6.0-tieoyam.2 (2026-12-08)
+
+### New
+
+- The legend's warning mark on a stopped script now shows the error message when the pointer rests on it.
+
+### Fixed
+
+- The import of a TradingView desktop app's data was removed from this fork, so nothing reads that app's cache any more.
+
 ## 0.6.0-rc.47 (2026-12-08)
 
 ### New
