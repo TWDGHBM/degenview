@@ -294,6 +294,7 @@ impl SettingsHost {
             sync,
             trading_hub,
             editor_themes: &self.editor_themes,
+            pine_deadline: store.pine_deadline_seconds(),
             tab_title_style: self.tab_titles.style(),
             language: self.language.unwrap_or_else(crate::i18n::preference),
             now_ms,

@@ -162,7 +162,8 @@ pub fn page(
     section: SettingsSection,
     state: &mut PineStudioState,
     host: &EditorThemeHost,
-) {
+    deadline: f64,
+) -> Option<f64> {
     let ctx = ui.ctx().clone();
     poll(state, host);
     let view = host.view();
@@ -175,12 +176,13 @@ pub fn page(
     {
         state.mode = Mode::Overview;
     }
+    let mut changed = None;
     if matches!(state.mode, Mode::Overview) {
         page_shell(
             ui,
             section,
             tr!("Choose how your Pine Script editor looks."),
-            |ui| overview(ui, state, host, &view),
+            |ui| overview(ui, state, host, &view, deadline, &mut changed),
         );
     } else if let Mode::Editing(editing) = &mut state.mode {
         let done = theme_editor::show(
@@ -197,11 +199,19 @@ pub fn page(
         }
     }
     dialogs(&ctx, state, host, &view);
+    changed
 }
 
 // MARK: Overview
 
-fn overview(ui: &mut Ui, state: &mut PineStudioState, host: &EditorThemeHost, view: &View) {
+fn overview(
+    ui: &mut Ui,
+    state: &mut PineStudioState,
+    host: &EditorThemeHost,
+    view: &View,
+    deadline: f64,
+    changed: &mut Option<f64>,
+) {
     if let Some(why) = &view.unwritable {
         status_message(ui, why, true);
         ui.add_space(12.0);
@@ -246,6 +256,27 @@ fn overview(ui: &mut Ui, state: &mut PineStudioState, host: &EditorThemeHost, vi
     section(ui, tr!("Typography"), None, |ui| {
         typography(ui, state, host, view);
     });
+    section(
+        ui,
+        tr!("Script Evaluation Deadline"),
+        Some(tr!(
+            "How long a script may run before DegenView stops it. Applies to new runs at once."
+        )),
+        |ui| {
+            ui.horizontal(|ui| {
+                for seconds in [10.0, 30.0, 60.0, 120.0, 300.0] {
+                    let picked = (deadline - seconds).abs() < 0.01;
+                    if ui
+                        .selectable_label(picked, format!("{} s", seconds as i32))
+                        .clicked()
+                    {
+                        crate::pine::syntax::token::set_deadline_seconds_override(seconds);
+                        *changed = Some(seconds);
+                    }
+                }
+            });
+        },
+    );
     section(
         ui,
         tr!("Theme Customization"),

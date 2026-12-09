@@ -212,6 +212,8 @@ pub struct SettingsInput<'a> {
     pub sync: &'a crate::host::sync::SyncHost,
     pub trading_hub: &'a std::sync::Arc<crate::host::trading::TradingHub>,
     pub editor_themes: &'a crate::host::editor_theme::EditorThemeHost,
+    /// Fork addition: the script evaluation deadline the settings chose, in seconds.
+    pub pine_deadline: f64,
     pub tab_title_style: crate::model::tab::title::TabTitleStyle,
     /// The language the next start uses: the saved choice.
     pub language: crate::i18n::Preference,
@@ -515,34 +517,14 @@ pub fn show(
             actions.extend(graphics_actions.into_iter().map(SettingsAction::Graphics));
         }
         SettingsSection::PineStudio => {
-            let mut deadline_action: Option<f64> = None;
-            crate::ui::settings::pine_studio::page(
+            let changed = crate::ui::settings::pine_studio::page(
                 &mut page,
                 section,
                 &mut state.pine_studio,
                 input.editor_themes,
+                input.pine_deadline,
             );
-            page_shell(
-                &mut page,
-                section,
-                tr!("How long a script may run before DegenView stops it."),
-                |ui| {
-                    ui.horizontal(|ui| {
-                        for seconds in [10.0, 30.0, 60.0, 120.0, 300.0] {
-                            let current =
-                                crate::pine::syntax::token::deadline_seconds_setting();
-                            let picked = (current - seconds).abs() < 0.01;
-                            if ui
-                                .selectable_label(picked, format!("{} s", seconds as i32))
-                                .clicked()
-                            {
-                                deadline_action = Some(seconds);
-                            }
-                        }
-                    });
-                },
-            );
-            if let Some(seconds) = deadline_action {
+            if let Some(seconds) = changed {
                 actions.push(SettingsAction::SetPineDeadline(seconds));
             }
         }
