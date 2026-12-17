@@ -276,7 +276,10 @@ impl PineLayer<'_> {
 
     /// TradingView 式的最新值标签: 每个价格刻度 plot 的最近非空值与其颜色, 供价格轴绘制。
     /// `text_for` 由调用方给出 (按图表的价格格式渲染数值)。
-    pub fn price_scale_tags(&self, text_for: &dyn Fn(f64) -> String) -> Vec<(f32, Color32, String)> {
+    pub fn price_scale_tags(
+        &self,
+        text_for: &dyn Fn(f64) -> String,
+    ) -> Vec<(f32, Color32, String)> {
         let mut tags = Vec::new();
         for output in self
             .pine
@@ -284,17 +287,19 @@ impl PineLayer<'_> {
             .iter()
             .filter(|o| o.display & DISPLAY_PRICE_SCALE != 0)
         {
-            let Some((back, value)) = output
+            let last = output
                 .values
                 .iter()
                 .rev()
                 .enumerate()
-                .find_map(|(back, v)| v.map(|v| (back, v)))
-            else {
+                .find_map(|(back, v)| v.map(|v| (back, v)));
+            if last.is_none() {
                 continue;
-            };
+            }
+            let (back, value) = last.unwrap();
             let index = output.values.len() - 1 - back;
-            let color = rgba(self.visible_opt(&output.colors, index).unwrap_or(output.color));
+            let own = self.visible_opt(&output.colors, index);
+            let color = rgba(own.unwrap_or(output.color));
             let y = (self.price_y)(value);
             tags.push((y, color, text_for(value)));
         }
