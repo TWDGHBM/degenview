@@ -449,6 +449,7 @@ impl ChartCard {
         last_price_tag: Option<TagBand>,
         session: Option<SessionTag>,
         delayed_tag: Option<TagBand>,
+        pine_tags: Vec<(f32, Color32, String)>,
     ) {
         let half = style.tag_half_height();
         let format = self.appearance.price_format();
@@ -474,6 +475,13 @@ impl ChartCard {
                 Mapping::Main { .. } => axis.push(tag),
                 _ => inside.push(tag),
             }
+        }
+        // Pine plot 的最新值标签: 与覆盖线同样落在价格刻度上, 超出可视价格范围的跳过。
+        for (y, color, text) in pine_tags {
+            if !plot.y_range().contains(y) {
+                continue;
+            }
+            axis.push((y, color, text));
         }
         if let Some(session) = &session {
             axis.push((session.y, session.color, session.price.clone()));

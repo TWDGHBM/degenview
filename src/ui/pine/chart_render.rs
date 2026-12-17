@@ -15,9 +15,9 @@
 use crate::model::chart::look::drawn_extremes;
 use crate::pine::compiler::program::VisualOutput;
 use crate::pine::outputs::{
-    DISPLAY_PANE, FillAnchors, FillGradient, FillOutput, FontFamily, LabelOutput, LabelStyle,
-    LineExtend, LineOutput, MarkerLocation, MarkerOutput, MarkerShape, PlotOutput, PlotStyle, Size,
-    TableOutput, TextAlign, YLocation,
+    DISPLAY_PANE, DISPLAY_PRICE_SCALE, FillAnchors, FillGradient, FillOutput, FontFamily,
+    LabelOutput, LabelStyle, LineExtend, LineOutput, MarkerLocation, MarkerOutput, MarkerShape,
+    PlotOutput, PlotStyle, Size, TableOutput, TextAlign, YLocation,
 };
 use crate::pine::strategy::StrategyReport;
 use crate::ui::chart::canvas;
@@ -272,6 +272,33 @@ impl PineLayer<'_> {
 
     fn y(&self, price: f64) -> f32 {
         (self.y_for)(price)
+    }
+
+    /// TradingView 式的最新值标签: 每个价格刻度 plot 的最近非空值与其颜色, 供价格轴绘制。
+    /// `text_for` 由调用方给出 (按图表的价格格式渲染数值)。
+    pub fn price_scale_tags(&self, text_for: &dyn Fn(f64) -> String) -> Vec<(f32, Color32, String)> {
+        let mut tags = Vec::new();
+        for output in self
+            .pine
+            .plots
+            .iter()
+            .filter(|o| o.display & DISPLAY_PRICE_SCALE != 0)
+        {
+            let Some((back, value)) = output
+                .values
+                .iter()
+                .rev()
+                .enumerate()
+                .find_map(|(back, v)| v.map(|v| (back, v)))
+            else {
+                continue;
+            };
+            let index = output.values.len() - 1 - back;
+            let color = rgba(self.visible_opt(&output.colors, index).unwrap_or(output.color));
+            let y = (self.price_y)(value);
+            tags.push((y, color, text_for(value)));
+        }
+        tags
     }
 
     /// The y of `price` on the chart's price axis, whatever scale the script's own values are on.
