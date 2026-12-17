@@ -1,6 +1,24 @@
 {
   "versions": [
     {
+      "version": "0.6.0-tieoyam.6",
+      "date": "2026-12-17",
+      "changes": [
+        {
+          "kind": "new",
+          "rank": 9,
+          "text": {
+            "en": "The latest value of each plotted line now shows on the price scale in its own colour.",
+            "de": "Der letzte Wert jeder geplotteten Linie wird jetzt in der eigenen Farbe auf der Preisskala angezeigt.",
+            "es": "El último valor de cada línea trazada ahora se muestra en la escala de precios con su propio color.",
+            "ru": "Последнее значение каждой линии теперь отображается на шкале цены своим цветом.",
+            "zh": "每条绘制线的最新值现在会以各自的颜色显示在价格刻度上。",
+            "hi": "हर प्लॉट की ला�इन का नवीनतम मान अब अपने रंग मे�ं मूल्य पैमा�ने पर दिखाया जा�ाता है।"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.6.0-tieoyam.5",
       "date": "2026-12-09",
       "changes": [

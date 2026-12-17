@@ -4,6 +4,12 @@ What changed for people who use DegenView, release by release, newest first. `to
 each section from the fragments in `changes/` when it cuts the release, and the app shows the
 sections between your version and the one on offer before it updates.
 
+## 0.6.0-tieoyam.6 (2026-12-17)
+
+### New
+
+- The latest value of each plotted line now shows on the price scale in its own colour.
+
 ## 0.6.0-tieoyam.5 (2026-12-09)
 
 ### Fixed
