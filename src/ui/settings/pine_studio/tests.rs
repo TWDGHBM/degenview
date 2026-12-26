@@ -40,7 +40,7 @@ impl Rig {
             host,
         } = self;
         screen.run(events, |ui| {
-            page(ui, SettingsSection::PineStudio, state, host);
+            let _ = page(ui, SettingsSection::PineStudio, state, host, 40.0);
         })
     }
 
@@ -122,7 +122,7 @@ fn the_page_draws_at_every_size_in_both_appearances() {
             } = &mut rig;
             let _ = screen.run(Vec::new(), |ui| {
                 let before = ui.max_rect();
-                page(ui, SettingsSection::PineStudio, state, host);
+                let _ = page(ui, SettingsSection::PineStudio, state, host, 40.0);
                 width = ui.min_rect().width().max(before.width());
             });
             assert!(width <= size.x + 0.5, "{app_theme:?} at {size:?}: {width}");
