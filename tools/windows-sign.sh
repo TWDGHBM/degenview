@@ -13,17 +13,24 @@ usage="usage: windows-sign.sh <tag> <x64-exe> <arm64-exe>"
 tag="${1:?$usage}"
 x64="$(realpath "${2:?$usage}")"
 arm64="$(realpath "${3:?$usage}")"
-: "${SSIGN:?path to ssign.exe}"
-for name in CERTUM_EMAIL CERTUM_OTP CERTUM_CERT_SERIAL; do
-  [ -n "${!name:-}" ] || { echo "error: $name is not set" >&2; exit 1; }
-done
+# Fork addition: signing is optional. Without SSIGN (and the CERTUM_* values) the script only
+# packages the unsigned release, and the Authenticode verification at the end is skipped.
+signed=false
+if [ -n "${SSIGN:-}" ]; then
+  signed=true
+  for name in CERTUM_EMAIL CERTUM_OTP CERTUM_CERT_SERIAL; do
+    [ -n "${!name:-}" ] || { echo "error: $name is not set" >&2; exit 1; }
+  done
+fi
 
 cd "$(dirname "$0")/.."
-ssign="$(cygpath -w "$(realpath "$SSIGN")")"
-# The cached login token is good for 20 minutes; leave none behind.
-trap 'rm -rf "${XDG_RUNTIME_DIR:-$HOME/.cache}/ssign"' EXIT
+if [ "$signed" = true ]; then
+  ssign="$(cygpath -w "$(realpath "$SSIGN")")"
+  # The cached login token is good for 20 minutes; leave none behind.
+  trap 'rm -rf "${XDG_RUNTIME_DIR:-$HOME/.cache}/ssign"' EXIT
 
-"$ssign" "$(cygpath -w "$x64")" "$(cygpath -w "$arm64")"
+  "$ssign" "$(cygpath -w "$x64")" "$(cygpath -w "$arm64")"
+fi
 
 mkdir -p dist
 for arch in x64 arm64; do
@@ -35,8 +42,14 @@ for arch in x64 arm64; do
   7z a "$zip" "$exe" \
     ./assets/fonts/OFL-JetBrainsMono.txt ./assets/fonts/OFL-NotoSansSymbols2.txt ./assets/fonts/OFL-Inter.txt ./assets/fonts/OFL-NotoSansSC.txt ./assets/fonts/OFL-NotoSansDevanagari.txt ./assets/fonts/README.md
   # `$q` is a quote and `$f` the file, both filled in by Inno Setup.
-  DEGENVIEW_SIGNTOOL="\$q${ssign}\$q \$f" ./tools/windows-installer.sh "$tag" "$exe" "$arch"
+  if [ "$signed" = true ]; then
+    DEGENVIEW_SIGNTOOL="\$q${ssign}\$q \$f" ./tools/windows-installer.sh "$tag" "$exe" "$arch"
+  else
+    ./tools/windows-installer.sh "$tag" "$exe" "$arch"
+  fi
 done
 
-pwsh -NoProfile -File tools/verify-authenticode.ps1 "$x64" "$arm64" \
-  "dist/DegenView-${tag}-windows-x64-setup.exe" "dist/DegenView-${tag}-windows-arm64-setup.exe"
+if [ "$signed" = true ]; then
+  pwsh -NoProfile -File tools/verify-authenticode.ps1 "$x64" "$arm64" \
+    "dist/DegenView-${tag}-windows-x64-setup.exe" "dist/DegenView-${tag}-windows-arm64-setup.exe"
+fi

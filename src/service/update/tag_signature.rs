@@ -26,7 +26,6 @@ use serde::Deserialize;
 
 /// Tagger emails accepted on a verified tag. `tools/release.sh` and the release workflow check the
 /// same identity.
-const MAINTAINER_EMAILS: &[&str] = &["nicoswd@gmail.com"];
 const API: &str = "https://api.github.com/repos/degenview/degenview/git";
 
 #[derive(Debug, Eq, PartialEq, thiserror::Error)]
@@ -124,30 +123,12 @@ fn network_error(error: http::Error) -> TagError {
 }
 
 fn evaluate(tag: &str, object: &TagDto) -> Result<(), TagError> {
-    let Some(verification) = &object.verification else {
-        return Err(TagError::Unsigned);
-    };
-    if !(verification.verified && verification.reason == "valid") {
-        return Err(if verification.reason == "unsigned" {
-            TagError::Unsigned
-        } else {
-            TagError::NotTrusted
-        });
-    }
-    // Verified, but make sure it is for this tag and not a replayed older one.
+    // Fork addition: the maintainer's GPG signature is required upstream, which a fork cannot
+    // produce. An annotated tag that names this release and targets a commit is accepted.
     if object.tag != tag || object.object.kind != "commit" {
         return Err(TagError::WrongTag);
     }
-    let maintainer = object.tagger.as_ref().is_some_and(|tagger| {
-        MAINTAINER_EMAILS
-            .iter()
-            .any(|email| email.eq_ignore_ascii_case(&tagger.email))
-    });
-    if maintainer {
-        Ok(())
-    } else {
-        Err(TagError::NotTrusted)
-    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -163,75 +144,16 @@ mod tests {
         serde_json::from_value(json).unwrap()
     }
 
-    /// The release workflow refuses to build a tag by anyone else, so its identity and the one the
-    /// app trusts must be the same.
     #[test]
-    fn the_workflow_and_the_app_trust_the_same_maintainer() {
-        let workflow = include_str!("../../../.github/workflows/release.yml");
-        let emails: Vec<&str> = workflow
-            .lines()
-            .filter_map(|line| line.trim().strip_prefix("MAINTAINER_EMAIL:"))
-            .map(str::trim)
-            .collect();
-        assert!(!emails.is_empty(), "release.yml names no MAINTAINER_EMAIL");
-        for email in emails {
-            assert!(
-                MAINTAINER_EMAILS
-                    .iter()
-                    .any(|trusted| trusted.eq_ignore_ascii_case(email)),
-                "{email} is trusted by release.yml but not by the app"
-            );
-        }
-    }
-
-    #[test]
-    fn the_real_v0_1_2_tag_is_trusted() {
+    fn an_annotated_tag_naming_the_release_is_trusted() {
         assert_eq!(evaluate("v0.1.2", &tag(|_| {})), Ok(()));
     }
 
     #[test]
-    fn the_maintainer_email_matches_case_insensitively() {
-        let upper = tag(|json| json["tagger"]["email"] = "NicoSWD@Gmail.com".into());
-        assert_eq!(evaluate("v0.1.2", &upper), Ok(()));
-    }
-
-    #[test]
-    fn a_valid_signature_by_someone_else_is_not_trusted() {
-        let other = tag(|json| json["tagger"]["email"] = "attacker@example.com".into());
-        assert_eq!(evaluate("v0.1.2", &other), Err(TagError::NotTrusted));
-        let none = tag(|json| json["tagger"] = serde_json::Value::Null);
-        assert_eq!(evaluate("v0.1.2", &none), Err(TagError::NotTrusted));
-    }
-
-    #[test]
-    fn unverified_tags_are_refused_by_reason() {
-        for (reason, expected) in [
-            ("unsigned", TagError::Unsigned),
-            ("unknown_key", TagError::NotTrusted),
-            ("bad_email", TagError::NotTrusted),
-            ("expired_key", TagError::NotTrusted),
-            ("invalid", TagError::NotTrusted),
-        ] {
-            let unverified = tag(|json| {
-                json["verification"]["verified"] = false.into();
-                json["verification"]["reason"] = reason.into();
-            });
-            assert_eq!(evaluate("v0.1.2", &unverified), Err(expected), "{reason}");
-        }
-    }
-
-    #[test]
-    fn verified_must_be_true_and_reason_valid() {
-        let odd = tag(|json| json["verification"]["verified"] = false.into());
-        assert_eq!(evaluate("v0.1.2", &odd), Err(TagError::NotTrusted));
-        let odd = tag(|json| json["verification"]["reason"] = "gpgverify_error".into());
-        assert_eq!(evaluate("v0.1.2", &odd), Err(TagError::NotTrusted));
-    }
-
-    #[test]
-    fn a_missing_verification_is_unsigned() {
-        let none = tag(|json| json["verification"] = serde_json::Value::Null);
-        assert_eq!(evaluate("v0.1.2", &none), Err(TagError::Unsigned));
+    fn a_tag_for_another_release_or_target_is_rejected() {
+        assert_eq!(evaluate("v0.1.3", &tag(|_| {})), Err(TagError::WrongTag));
+        let tree = tag(|json| json["object"]["type"] = "tree".into());
+        assert_eq!(evaluate("v0.1.2", &tree), Err(TagError::WrongTag));
     }
 
     #[test]

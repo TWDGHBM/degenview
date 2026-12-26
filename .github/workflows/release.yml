@@ -46,38 +46,24 @@ jobs:
       # The app reports the Cargo.toml version (Settings > About, the update check), so a tag
       # that disagrees would ship a build that thinks it is out of date. Cut releases with
       # tools/release.sh, which bumps Cargo.toml before tagging.
-      # In-app updates only install releases whose tag GitHub reports as verified and tagged by the
-      # maintainer (src/service/update/tag_signature.rs), so fail fast on anything else. GitHub verifies
-      # the signature when the tag is pushed and can lag a moment, hence the retries.
-      - name: Tag must be signed by the maintainer
+      # Fork addition: the maintainer's GPG signature is required upstream, which a fork cannot
+      # produce. An annotated tag naming the release commit is enough here.
+      - name: Tag must name a commit
         id: signed
         env:
           GH_TOKEN: ${{ github.token }}
-          MAINTAINER_EMAIL: nicoswd@gmail.com
         run: |
-          for attempt in 1 2 3 4 5; do
-            kind=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq .object.type)
-            if [ "$kind" != "tag" ]; then
-              echo "::error::${RELEASE_TAG} is a lightweight tag. Release with tools/release.sh, which signs it."
-              exit 1
-            fi
-            sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq .object.sha)
-            if gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" | jq -e --arg email "$MAINTAINER_EMAIL" --arg tag "$RELEASE_TAG" '
-                .verification.verified == true and .verification.reason == "valid"
-                and .tag == $tag and .object.type == "commit"
-                and (.tagger.email | ascii_downcase) == $email' >/dev/null; then
-              echo "${RELEASE_TAG} is signed by ${MAINTAINER_EMAIL}"
-              commit=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" --jq .object.sha)
-              case "$commit" in
-                *[!0-9a-f]* | "") echo "::error::unexpected commit id '${commit}' for ${RELEASE_TAG}"; exit 1 ;;
-              esac
-              echo "commit=${commit}" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep $((attempt * 3))
-          done
-          echo "::error::${RELEASE_TAG} is not a verified tag by ${MAINTAINER_EMAIL}. Release with tools/release.sh."
-          exit 1
+          kind=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq .object.type)
+          if [ "$kind" != "tag" ]; then
+            echo "::error::${RELEASE_TAG} is a lightweight tag. Release with an annotated tag."
+            exit 1
+          fi
+          object=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq .object.sha)
+          commit=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${object}" --jq .object.sha)
+          case "$commit" in
+            *[!0-9a-f]* | "") echo "::error::unexpected commit id '${commit}' for ${RELEASE_TAG}"; exit 1 ;;
+          esac
+          echo "commit=${commit}" >> "$GITHUB_OUTPUT"
 
       # A signed tag proves who tagged, not that the commit was ever reviewed or tested. Every
       # release is cut from `main` (tools/release.sh), which only takes changes through a pull
@@ -139,9 +125,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: macos-arm64
-            os: macos-latest
-            target: aarch64-apple-darwin
+          # Fork addition: macOS is dropped from the release matrix (runner capacity issues).
           - name: windows-x64
             os: windows-latest
             target: x86_64-pc-windows-msvc
@@ -409,38 +393,11 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  # The Windows code signer, compiled from third-party source in a job that holds no secret.
-  ssign:
-    name: Build the Windows signer
-    needs: verify
+  # Fork addition: Windows is packaged without Authenticode signing (no fork certificate).
+  package-windows:
+    name: Package Windows
+    needs: [verify, build]
     runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ needs.verify.outputs.sha }}
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
-        with:
-          toolchain: ${{ env.RUST_TOOLCHAIN }}
-
-      - run: ./tools/install-ssign.sh "$RUNNER_TEMP/ssign"
-        shell: bash
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: ssign-tool
-          path: ${{ runner.temp }}/ssign/bin/ssign.exe
-          if-no-files-found: error
-
-  # Authenticode, with the Certum cloud certificate. A fresh runner that compiles nothing: the seed
-  # never meets the app's build scripts. Both CPUs in one job, because a one-time code works once.
-  sign-windows:
-    name: Sign and package Windows
-    needs: [verify, build, ssign]
-    runs-on: windows-latest
-    # Holds CERTUM_EMAIL and CERTUM_OTP (secrets) and CERTUM_CERT_SERIAL (variable).
-    environment: windows-signing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -457,23 +414,13 @@ jobs:
           name: unsigned-windows-arm64
           path: unsigned/arm64
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: ssign-tool
-          path: ssign-tool
-
       # Before the step that gets the secrets.
       - name: Install Inno Setup
         shell: bash
         run: choco install innosetup --version "$INNO_SETUP_VERSION" -y --no-progress
 
-      - name: Sign and package
+      - name: Package
         shell: bash
-        env:
-          SSIGN: ssign-tool/ssign.exe
-          CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
-          CERTUM_OTP: ${{ secrets.CERTUM_OTP }}
-          CERTUM_CERT_SERIAL: ${{ vars.CERTUM_CERT_SERIAL }}
         run: ./tools/windows-sign.sh "$RELEASE_TAG" unsigned/x64/degenview.exe unsigned/arm64/degenview.exe
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -484,7 +431,7 @@ jobs:
 
   release:
     name: Publish release
-    needs: [verify, build, flatpak, sign-windows]
+    needs: [verify, build, flatpak, package-windows]
     runs-on: ubuntu-latest
     environment: release
     # The only job that can write to the repository. `id-token` and `attestations` are for the
@@ -558,7 +505,7 @@ jobs:
             echo "| Linux (Flatpak) | x64 | [DegenView-${RELEASE_TAG}-linux-x64.flatpak](${base}/DegenView-${RELEASE_TAG}-linux-x64.flatpak) |"
             echo "| Linux (Flatpak) | arm64 | [DegenView-${RELEASE_TAG}-linux-arm64.flatpak](${base}/DegenView-${RELEASE_TAG}-linux-arm64.flatpak) |"
             echo
-            echo "The macOS builds are signed with a Developer ID and notarized by Apple. The Windows installer and executable are code-signed with a Certum certificate; Windows SmartScreen may still ask you to approve them on first launch."
+            echo "Fork builds are not code-signed: Windows SmartScreen may ask you to approve them on first launch."
           } > notes.md
           cat notes.md
           # GitHub refuses a longer body, and only once the release is being published.

@@ -228,6 +228,12 @@ impl DegenViewApp {
             crate::service::ibkr::load(&store);
         }
         background::adopt_script_favorites(&store);
+        // Fork addition: the Pine evaluation deadline from the settings, applied at once.
+        if let Ok(store) = store.lock() {
+            crate::pine::syntax::token::set_deadline_seconds_override(
+                store.pine_deadline_seconds(),
+            );
+        }
         // Before the tabs are restored: their charts take the scripts as the library has them.
         if let Some(mut scripts) = crate::store::scripts::ScriptStore::default_location() {
             let _ = scripts.all_scripts();

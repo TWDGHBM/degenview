@@ -1,6 +1,40 @@
 {
   "versions": [
     {
+      "version": "0.6.0-tieoyam.7",
+      "date": "2026-12-26",
+      "changes": [
+        {
+          "kind": "new",
+          "rank": 8,
+          "text": {
+            "en": "Every plotted line's latest value shows on the price scale, in the line's own colour.",
+            "de": "Der letzte Wert jeder geplotteten Linie erscheint in der eigenen Farbe auf der Preisskala.",
+            "es": "El último valor de cada línea trazada aparece en la escala de precios, con su propio color.",
+            "pl": "Ostatnia wartość każdej linii pojawia się na skali cen we własnym kolorze.",
+            "ru": "Последнее значение каждой линии отображается на шкале цены своим цветом.",
+            "zh": "每条绘制线的最新值会以该线自己的颜色显示在价格刻度上。",
+            "zh-Hant": "每條繪製線的最新值會以該線自己的顏色顯示在價格刻度上。",
+            "hi": "हर प्लॉट की ला�इन का नवीनतम मान अपने रंग में मूल्य पैमाने पर दिखाया जाता है।"
+          }
+        },
+        {
+          "kind": "new",
+          "rank": 8,
+          "text": {
+            "en": "Pine Studio gains a script evaluation deadline, and the legend shows a script's runtime error on hover.",
+            "de": "Pine Studio erhält ein Zeitlimit für die Skriptausführung, und die Legende zeigt den Laufzeitfehler eines Skripts beim Daraufzeigen.",
+            "es": "Pine Studio añade un límite de evaluación de scripts, y la leyenda muestra el error de ejecución de un script al pasar el cursor.",
+            "pl": "Pine Studio zyskuje limit czasu wykonywania skryptów, a legenda pokazuje błąd wykonania skryptu po najechaniu.",
+            "ru": "В Pine Studio появился лимит выполнения скриптов, а в легенде при наведении показывается ошибка выполнения скрипта.",
+            "zh": "Pine Studio 新增脚本执行时限设置，图例悬停时会显示脚本的运行错误。",
+            "zh-Hant": "Pine Studio 新增腳本執行時限設置，圖例懸停時會顯示腳本的執行錯誤。",
+            "hi": "पा�इन स्�टूडियो में स्क्रिप्ट मूल्यांकन समय सीमा शामि�ल है, और �ले�जेंड होवर पर स्�क्रिप्ट की रनटाइम त्रुटि दिखाता है।"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.6.0-rc.61",
       "date": "2026-12-25",
       "changes": [

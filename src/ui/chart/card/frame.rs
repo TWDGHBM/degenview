@@ -800,6 +800,14 @@ impl ChartCard {
         if let (Some(tag), Some(last)) = (delayed_tag, candles.last()) {
             Self::paint_delay_chip(&main_painter, tag, scale.y(last.close), style);
         }
+        let format = self.price_format();
+        let pine_tags: Vec<(f32, Color32, String)> = pine_layers
+            .iter()
+            .filter(|(layer, _, _)| !layer.in_pane)
+            .flat_map(|(layer, _, _)| {
+                layer.price_scale_tags(&|value| scale.tag_label(format, value))
+            })
+            .collect();
         self.paint_overlay_tags(
             &main_painter,
             &clipped,
@@ -811,6 +819,7 @@ impl ChartCard {
             last_price_tag,
             session_tag,
             delayed_tag,
+            pine_tags,
         );
         self.draw_time_axis(painter, rect, &time_labels, &x_for, plot.right(), style);
         // The tags of the lines at a price or a time sit on the axes, which the drawings'

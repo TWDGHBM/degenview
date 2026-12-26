@@ -8698,6 +8698,14 @@ msgstr "測量方式"
 #: src/ui/webhook/settings.rs
 msgid "How it works"
 msgstr "運作方式"
+#: src/ui/settings/pine_studio/mod.rs
+msgid "Script Evaluation Deadline"
+msgstr "腳本執行時限"
+
+#: src/ui/settings/pine_studio/mod.rs
+msgid "How long a script may run before DegenView stops it. Applies to new runs at once."
+msgstr "腳本在 DegenView 停止它之前可以執行多久。立即套用於新的執行。"
+
 
 #: src/ui/drawing/properties/style.rs
 msgid "How long the arrow spans."

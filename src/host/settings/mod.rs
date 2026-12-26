@@ -353,6 +353,7 @@ impl SettingsHost {
             data_sources,
             editor_themes: &self.editor_themes,
             app_themes: &self.app_themes,
+            pine_deadline: store.pine_deadline_seconds(),
             tab_title_style: self.tab_titles.style(),
             language: self.language.unwrap_or_else(crate::i18n::preference),
             now_ms,
@@ -380,6 +381,11 @@ impl SettingsHost {
                 }
                 SettingsAction::Snapshots(action) => self.apply_snapshots(action, store),
                 SettingsAction::Network(action) => self.apply_network(action, store, ctx),
+                // Fork addition: the Pine evaluation deadline, saved and applied at once.
+                SettingsAction::SetPineDeadline(seconds) => {
+                    let _ = store.set_pine_deadline_seconds(seconds);
+                    crate::pine::syntax::token::set_deadline_seconds_override(seconds);
+                }
                 SettingsAction::Graphics(action) => self.apply_graphics(action, store, &mut out),
                 SettingsAction::Form(action) => self.forms.apply(store, action),
                 SettingsAction::SetTabTitleStyle(style) => {

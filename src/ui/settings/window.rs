@@ -161,6 +161,8 @@ pub enum SettingsAction {
     MetaTrader(crate::ui::settings::metatrader::MetaTraderAction),
     /// The Custom Sources page asked for something.
     DataSources(crate::ui::settings::data_sources::Action),
+    /// Fork addition: the Pine evaluation deadline was picked on the Pine Studio page.
+    SetPineDeadline(f64),
     /// A tab title style on the Appearance page was picked (or restored to the default).
     SetTabTitleStyle(crate::model::tab::title::TabTitleStyle),
     /// A language on the Appearance page was picked; it applies at the next start.
@@ -213,6 +215,8 @@ pub struct SettingsInput<'a> {
     pub sync: &'a crate::host::sync::SyncHost,
     pub trading_hub: &'a std::sync::Arc<crate::host::trading::TradingHub>,
     pub editor_themes: &'a crate::host::editor_theme::EditorThemeHost,
+    /// The script evaluation deadline the settings chose, in seconds.
+    pub pine_deadline: f64,
     pub app_themes: &'a crate::host::app_theme::AppThemeHost,
     pub tab_title_style: crate::model::tab::title::TabTitleStyle,
     /// The language the next start uses: the saved choice.
@@ -533,12 +537,16 @@ pub fn show(
             actions.extend(graphics_actions.into_iter().map(SettingsAction::Graphics));
         }
         SettingsSection::PineStudio => {
-            crate::ui::settings::pine_studio::page(
+            let changed = crate::ui::settings::pine_studio::page(
                 &mut page,
                 section,
                 &mut state.pine_studio,
                 input.editor_themes,
+                input.pine_deadline,
             );
+            if let Some(seconds) = changed {
+                actions.push(SettingsAction::SetPineDeadline(seconds));
+            }
         }
         SettingsSection::MarketData => {
             let mut asked = market_data::Asked::default();

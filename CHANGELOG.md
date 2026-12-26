@@ -4,6 +4,13 @@ What changed for people who use DegenView, release by release, newest first. `to
 each section from the fragments in `changes/` when it cuts the release, and the app shows the
 sections between your version and the one on offer before it updates.
 
+## 0.6.0-tieoyam.7 (2026-12-26)
+
+### New
+
+- Every plotted line's latest value shows on the price scale, in the line's own colour.
+- Pine Studio gains a script evaluation deadline, and the legend shows a script's runtime error on hover.
+
 ## 0.6.0-rc.61 (2026-12-25)
 
 ### New

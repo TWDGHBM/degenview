@@ -26,9 +26,9 @@ use crate::ui::pine::geometry::{
 use degenview_market_core::Kline;
 use degenview_pine::compiler::program::VisualOutput;
 use degenview_pine::outputs::{
-    DISPLAY_PANE, FillAnchors, FillGradient, FillOutput, FontFamily, LabelOutput, LabelStyle,
-    LineExtend, LineOutput, MarkerLocation, MarkerOutput, MarkerShape, PlotOutput, PlotStyle, Size,
-    TableOutput, TextAlign, YLocation,
+    DISPLAY_PANE, DISPLAY_PRICE_SCALE, FillAnchors, FillGradient, FillOutput, FontFamily,
+    LabelOutput, LabelStyle, LineExtend, LineOutput, MarkerLocation, MarkerOutput, MarkerShape,
+    PlotOutput, PlotStyle, Size, TableOutput, TextAlign, YLocation,
 };
 use degenview_pine::strategy::StrategyReport;
 use eframe::egui::{
@@ -309,6 +309,38 @@ impl PineLayer<'_> {
 
     fn y(&self, price: f64) -> f32 {
         (self.y_for)(price)
+    }
+
+    /// TradingView 式的最新值标签: 每个价格刻度 plot 的最近非空值与其颜色, 供价格轴绘制。
+    /// `text_for` 由调用方给出 (按图表的价格格式渲染数值)。
+    pub fn price_scale_tags(
+        &self,
+        text_for: &dyn Fn(f64) -> String,
+    ) -> Vec<(f32, Color32, String)> {
+        let mut tags = Vec::new();
+        for output in self
+            .pine
+            .plots
+            .iter()
+            .filter(|o| o.display & DISPLAY_PRICE_SCALE != 0)
+        {
+            let last = output
+                .values
+                .iter()
+                .rev()
+                .enumerate()
+                .find_map(|(back, v)| v.map(|v| (back, v)));
+            if last.is_none() {
+                continue;
+            }
+            let (back, value) = last.unwrap();
+            let index = output.values.len() - 1 - back;
+            let own = self.visible_opt(&output.colors, index);
+            let color = rgba(own.unwrap_or(output.color));
+            let y = (self.price_y)(value);
+            tags.push((y, color, text_for(value)));
+        }
+        tags
     }
 
     /// The y of `price` on the chart's price axis, whatever scale the script's own values are on.

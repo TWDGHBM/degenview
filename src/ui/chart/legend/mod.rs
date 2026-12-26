@@ -217,12 +217,17 @@ fn paint_name(ui: Option<&Ui>, painter: &egui::Painter, row: &Row, set: &Set, pl
         write(inputs, x);
     }
     match row.mark {
-        Some(Mark::Warning) => icons::paint(
-            painter,
-            mark_at(set, place),
-            Icon::TriangleFill,
-            kit::ORANGE,
-        ),
+        Some(Mark::Warning) => {
+            icons::paint(painter, mark_at(set, place), Icon::TriangleFill, kit::ORANGE);
+            // The tooltip needs a response area, so it can only show in a live pass.
+            if let Some(ui) = ui
+                && let Some(text) = &row.error
+            {
+                let rect = mark_at(set, place);
+                let response = ui.allocate_rect(rect, egui::Sense::hover());
+                response.on_hover_text(text.clone());
+            }
+        }
         // A still picture has no run to watch.
         Some(Mark::Busy) => {
             if let Some(ui) = ui {
@@ -523,7 +528,11 @@ fn show_row(
             outcome.status_menu = name.interact_pointer_pos();
         }
     }
-    name.on_hover_text(&row.full_title);
+    let tooltip = match &row.error {
+        Some(message) => format!("{}\n\n{}", row.full_title, message),
+        None => row.full_title.clone(),
+    };
+    name.on_hover_text(tooltip);
 
     if !open {
         paint_resting(Some(ui), painter, row, &rest, place, look);

@@ -540,6 +540,19 @@ impl Store {
         self.setting_strict(key).ok().flatten()
     }
 
+    /// Fork addition: the Pine evaluation deadline the settings chose, in seconds; 40 when none
+    /// was saved.
+    pub fn pine_deadline_seconds(&self) -> f64 {
+        self.setting::<f64>("pine_deadline_seconds")
+            .filter(|seconds| seconds.is_finite() && *seconds > 0.0)
+            .unwrap_or(40.0)
+    }
+
+    /// Fork addition: persist the Pine evaluation deadline choice.
+    pub fn set_pine_deadline_seconds(&self, seconds: f64) -> rusqlite::Result<()> {
+        self.set_setting("pine_deadline_seconds", &seconds)
+    }
+
     /// A missing key is distinct from a stored value this version cannot decode.
     pub fn setting_strict<T: DeserializeOwned>(&self, key: &str) -> rusqlite::Result<Option<T>> {
         let value: Option<String> = self
