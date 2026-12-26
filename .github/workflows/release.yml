@@ -494,8 +494,6 @@ jobs:
             echo
             echo "| Platform | Arch | Link |"
             echo "| --- | --- | --- |"
-            echo "| macOS (dmg) | arm64 | [DegenView-${RELEASE_TAG}-macos-arm64.dmg](${base}/DegenView-${RELEASE_TAG}-macos-arm64.dmg) |"
-            echo "| macOS (zip) | arm64 | [DegenView-${RELEASE_TAG}-macos-arm64.zip](${base}/DegenView-${RELEASE_TAG}-macos-arm64.zip) |"
             echo "| Windows (installer) | x64 | [DegenView-${RELEASE_TAG}-windows-x64-setup.exe](${base}/DegenView-${RELEASE_TAG}-windows-x64-setup.exe) |"
             echo "| Windows (installer) | arm64 | [DegenView-${RELEASE_TAG}-windows-arm64-setup.exe](${base}/DegenView-${RELEASE_TAG}-windows-arm64-setup.exe) |"
             echo "| Windows (portable) | x64 | [DegenView-${RELEASE_TAG}-windows-x64.zip](${base}/DegenView-${RELEASE_TAG}-windows-x64.zip) |"
@@ -526,7 +524,6 @@ jobs:
       - name: Check the asset set
         run: |
           expected=$(for suffix in \
-            macos-arm64.zip macos-arm64.dmg \
             windows-x64.zip windows-arm64.zip windows-x64-setup.exe windows-arm64-setup.exe \
             linux-x64.tar.gz linux-arm64.tar.gz linux-x64.flatpak linux-arm64.flatpak \
             notes.json; do
