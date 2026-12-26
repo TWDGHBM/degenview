@@ -196,6 +196,7 @@ impl ChartCard {
             visible: instance.visible,
             pending: false,
             mark,
+            error,
             has_settings: true,
             has_source: instance.saved_script_id().is_some(),
             removable: instance.id != PREVIEW_INSTANCE,
