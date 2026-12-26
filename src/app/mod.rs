@@ -230,7 +230,7 @@ impl DegenViewApp {
         background::adopt_script_favorites(&store);
         // Fork addition: the Pine evaluation deadline from the settings, applied at once.
         if let Ok(store) = store.lock() {
-            crate::pine::syntax::token::set_deadline_seconds_override(
+            degenview_pine::syntax::token::set_deadline_seconds_override(
                 store.pine_deadline_seconds(),
             );
         }

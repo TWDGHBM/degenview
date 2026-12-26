@@ -256,7 +256,7 @@ fn overview(
                         .selectable_label(picked, format!("{} s", seconds as i32))
                         .clicked()
                     {
-                        crate::pine::syntax::token::set_deadline_seconds_override(seconds);
+                        degenview_pine::syntax::token::set_deadline_seconds_override(seconds);
                         *changed = Some(seconds);
                     }
                 }
