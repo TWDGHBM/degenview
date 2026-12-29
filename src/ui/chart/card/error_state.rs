@@ -122,7 +122,7 @@ pub(super) fn notice(error: &ProviderError) -> Notice {
         ),
         ErrorKind::OpenInterestOff => Notice {
             icon: Icon::Triangle,
-            title: tr!("Open-interest polling is turned off"),
+            title: tr!("Open-interest polling is turned off").to_owned(),
             detail: said(),
             settings: None,
             retry: false,
