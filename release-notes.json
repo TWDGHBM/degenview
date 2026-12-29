@@ -1,6 +1,26 @@
 {
   "versions": [
     {
+      "version": "0.6.0-tieoyam.8",
+      "date": "2026-12-29",
+      "changes": [
+        {
+          "kind": "new",
+          "rank": 8,
+          "text": {
+            "en": "Settings ▸ Market Data gains a toggle that turns open-interest polling off, for addresses that keep hitting the OI rate limit.",
+            "de": "Settings ▸ Market Data erhält einen Schalter, der die Open-Interest-Abfrage deaktiviert – für Adressen, die häufig das OI-Ratenlimit erreichen.",
+            "es": "Ajustes ▸ Datos de mercado añade un interruptor que desactiva el sondeo de interés abierto, para direcciones que alcanzan a menudo el límite de OI.",
+            "pl": "Ustawienia ▸ Dane rynkowe zyskują przełącznik wyłączający odpytywanie o otwartej pozycji — dla adresów często osiągających limit OI.",
+            "ru": "В Настройки ▸ Рыночные данные появился переключатель, отключающий опрос открытого интереса — для адресов, которые часто упираются в лимит OI.",
+            "zh": "设置 ▸ 行情数据新增一个开关，可关闭未平仓量轮询——适合频繁触发 OI 限流的地址。",
+            "zh-Hant": "設置 ▸ 行情數據新增一個開關，可關閉未平倉量輪詢——適合頻繁觸發 OI 限流的地址。",
+            "hi": "सेrn inade"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.6.0-tieoyam.7",
       "date": "2026-12-26",
       "changes": [

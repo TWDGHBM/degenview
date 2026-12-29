@@ -4,6 +4,12 @@ What changed for people who use DegenView, release by release, newest first. `to
 each section from the fragments in `changes/` when it cuts the release, and the app shows the
 sections between your version and the one on offer before it updates.
 
+## 0.6.0-tieoyam.8 (2026-12-29)
+
+### New
+
+- Settings ▸ Market Data gains a toggle that turns open-interest polling off, for addresses that keep hitting the OI rate limit.
+
 ## 0.6.0-tieoyam.7 (2026-12-26)
 
 ### New
