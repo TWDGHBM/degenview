@@ -22889,6 +22889,18 @@ msgstr "Запрос к {provider} отклонён"
 #: src/service/provider_message.rs
 msgid "{provider} is limiting requests from this computer: wait {seconds} s before asking again"
 msgstr "{provider} ограничил запросы с этого компьютера: подождите {seconds} с, прежде чем запрашивать снова"
+#: src/ui/settings/market_data.rs
+msgid "Poll open-interest data (Binance/Bybit perpetuals only)"
+msgstr "Опрашивать открытый интерес (только вечные фьючерсы Binance/Bybit)"
+
+#: src/service/provider_message.rs
+msgid "Open-interest polling is turned off in Settings ▸ Market Data"
+msgstr "Опрос открытого интереса отключён в Настройки ▸ Рыночные данные"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Open-interest polling is turned off"
+msgstr "Опрос открытого интереса отключён"
+
 
 #: src/service/provider_message.rs
 msgid "{provider} refused the request (HTTP 403): it is not available in every country, and it refuses a client that asks too often"

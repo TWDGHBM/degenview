@@ -21352,6 +21352,18 @@ msgstr "{provider} ha rechazado la solicitud"
 #: src/service/provider_message.rs
 msgid "{provider} is limiting requests from this computer: wait {seconds} s before asking again"
 msgstr "{provider} está limitando las solicitudes de este equipo: espera {seconds} s antes de volver a intentarlo"
+#: src/ui/settings/market_data.rs
+msgid "Poll open-interest data (Binance/Bybit perpetuals only)"
+msgstr "Consultar datos de interés abierto (solo perpetuos de Binance/Bybit)"
+
+#: src/service/provider_message.rs
+msgid "Open-interest polling is turned off in Settings ▸ Market Data"
+msgstr "El sondeo de interés abierto está desactivado en Ajustes ▸ Datos de mercado"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Open-interest polling is turned off"
+msgstr "El sondeo de interés abierto está desactivado"
+
 
 #: src/service/provider_message.rs
 msgid "{provider} refused the request (HTTP 403): it is not available in every country, and it refuses a client that asks too often"

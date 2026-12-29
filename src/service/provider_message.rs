@@ -161,6 +161,9 @@ fn worded(error: &ProviderError, pause_left: impl Fn(Listing) -> Option<Duration
         ErrorKind::TerminalClosed => {
             tr!("Open MetaTrader 5 and sign in to see its prices").to_owned()
         }
+        ErrorKind::OpenInterestOff => {
+            tr!("Open-interest polling is turned off in Settings ▸ Market Data").to_owned()
+        }
         ErrorKind::Downloading => {
             tr!("MetaTrader 5 is downloading this history. It shows in a moment").to_owned()
         }

@@ -42,6 +42,7 @@ mod moex;
 mod oanda;
 mod okx;
 mod open_interest;
+pub use open_interest::set_polling_disabled;
 mod paging;
 mod polymarket;
 pub mod ports;

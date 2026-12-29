@@ -234,6 +234,10 @@ impl DegenViewApp {
                 store.pine_deadline_seconds(),
             );
         }
+        // Fork addition: the OI polling toggle from the settings.
+        if let Ok(store) = store.lock() {
+            degenview_market::set_polling_disabled(store.oi_polling_disabled());
+        }
         // Before the tabs are restored: their charts take the scripts as the library has them.
         if let Some(mut scripts) = crate::store::scripts::ScriptStore::default_location() {
             let _ = scripts.all_scripts();

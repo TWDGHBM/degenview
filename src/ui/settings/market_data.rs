@@ -205,6 +205,19 @@ pub(in crate::ui) struct Asked {
 
 pub(in crate::ui) fn body(ui: &mut egui::Ui, page: &mut Page<'_>) -> Asked {
     let mut asked = Asked::default();
+    // Fork addition: OI 轮询开关
+    let mut oi_polling = !page.inputs.oi_polling_disabled;
+    ui.add_space(6.0);
+    if ui
+        .checkbox(
+            &mut oi_polling,
+            tr!("Poll open-interest data (Binance/Bybit perpetuals only)"),
+        )
+        .changed()
+    {
+        asked.forms.push(FormAction::SetOiPollingDisabled(!oi_polling));
+    }
+    ui.add_space(6.0);
     for service in Service::ALL {
         ui.push_id(service.title(), |ui| {
             card(ui, page, service, &mut asked);

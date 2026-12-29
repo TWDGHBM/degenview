@@ -33,6 +33,8 @@ pub enum FormAction {
     SetIbkrConnection(crate::service::ibkr::Connection),
     /// MetaTrader was turned on or off.
     SetMetaTrader(bool),
+    /// Fork addition: open-interest polling was turned on or off.
+    SetOiPollingDisabled(bool),
     /// Settings ▸ Market Data ▸ dxFeed, and a token typed there (empty: none).
     SetDxFeed(crate::model::dxfeed::Settings, Secret),
 }
@@ -48,4 +50,6 @@ pub struct FormInputs {
     pub ibkr: crate::service::ibkr::Connection,
     pub metatrader: crate::model::metatrader::Settings,
     pub dxfeed: crate::model::dxfeed::Settings,
+    /// Fork addition: whether open-interest polling is turned off.
+    pub oi_polling_disabled: bool,
 }

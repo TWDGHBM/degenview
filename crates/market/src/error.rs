@@ -55,6 +55,8 @@ pub enum ErrorKind {
     TerminalOff,
     /// No MetaTrader terminal is running and signed in.
     TerminalClosed,
+    /// Fork addition: open-interest polling is turned off in Settings.
+    OpenInterestOff,
     /// The terminal is still downloading the history asked for.
     Downloading,
     /// The venue serves candles by length only, not by a time range.

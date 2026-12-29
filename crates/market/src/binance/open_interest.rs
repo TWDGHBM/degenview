@@ -1,7 +1,7 @@
 //! Binance's history of a perpetual's open interest: the last 30 days, 500 samples a request.
 
 use super::{Binance, MARKET_STATUSES};
-use crate::error::ProviderError;
+use crate::error::{ErrorKind, ProviderError};
 use crate::open_interest::{Sample, SampleCache, Samples};
 use crate::ports::archive::CandleArchive;
 use crate::ports::http::{Pace, Request};
@@ -31,6 +31,12 @@ impl Samples for Binance {
         from_ms: i64,
         to_ms: i64,
     ) -> Result<Vec<Sample>, ProviderError> {
+        if crate::open_interest::polling_disabled() {
+            return Err(ProviderError::new(
+                Listing::BINANCE_PERPETUAL,
+                ErrorKind::OpenInterestOff,
+            ));
+        }
         let listing = Listing::BINANCE_PERPETUAL;
         let pair = encode_component(perpetual.trim_end_matches(".P"));
         let period_name = period.interval();

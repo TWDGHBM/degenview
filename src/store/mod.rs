@@ -540,6 +540,16 @@ impl Store {
         self.setting_strict(key).ok().flatten()
     }
 
+    /// Fork addition: whether open-interest polling is turned off in the settings.
+    pub fn oi_polling_disabled(&self) -> bool {
+        self.setting::<bool>("oi_polling_disabled").unwrap_or(false)
+    }
+
+    /// Fork addition: persist the open-interest polling toggle.
+    pub fn set_oi_polling_disabled(&self, disabled: bool) -> rusqlite::Result<()> {
+        self.set_setting("oi_polling_disabled", &disabled)
+    }
+
     /// Fork addition: the Pine evaluation deadline the settings chose, in seconds; 40 when none
     /// was saved.
     pub fn pine_deadline_seconds(&self) -> f64 {

@@ -65,6 +65,7 @@ impl SharedForms {
             ibkr: (*ibkr).clone(),
             metatrader: crate::service::metatrader::bridge().settings(),
             dxfeed: crate::service::dxfeed::link().settings(),
+            oi_polling_disabled: store.oi_polling_disabled(),
         }
     }
 
@@ -112,6 +113,10 @@ impl SharedForms {
                 // Applied even when the save fails, like the time zone.
                 let _ = store.set_metatrader(&settings);
                 bridge.configure(settings);
+            }
+            FormAction::SetOiPollingDisabled(disabled) => {
+                let _ = store.set_oi_polling_disabled(disabled);
+                degenview_market::set_polling_disabled(disabled);
             }
             FormAction::SetDxFeed(settings, token) => {
                 let link = crate::service::dxfeed::link();

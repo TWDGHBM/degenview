@@ -6,7 +6,23 @@
 
 mod cache;
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 pub(crate) use cache::SampleCache;
+
+/// Fork addition: when the settings turn open-interest polling off, samples fail fast without
+/// touching the network (Settings ▸ Market Data).
+static POLLING_DISABLED: AtomicBool = AtomicBool::new(false);
+
+/// Sets whether open-interest polling is turned off (Settings ▸ Market Data).
+pub fn set_polling_disabled(disabled: bool) {
+    POLLING_DISABLED.store(disabled, Ordering::Relaxed);
+}
+
+/// Whether open-interest polling is turned off in the settings.
+pub fn polling_disabled() -> bool {
+    POLLING_DISABLED.load(Ordering::Relaxed)
+}
 
 use crate::error::{ErrorKind, ProviderError, Scope};
 use crate::ports::archive::{CandleArchive, Series};

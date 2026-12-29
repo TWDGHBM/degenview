@@ -14240,6 +14240,18 @@ msgstr "請求受限"
 #: src/service/provider_message.rs
 msgid "{provider} is limiting requests from this computer: wait {seconds} s before asking again"
 msgstr "{provider} 正在限制來自此電腦的請求：請等待 {seconds} 秒後再試"
+#: src/ui/settings/market_data.rs
+msgid "Poll open-interest data (Binance/Bybit perpetuals only)"
+msgstr "輪詢未平倉量數據 (僅幣安/Bybit永續圖)"
+
+#: src/service/provider_message.rs
+msgid "Open-interest polling is turned off in Settings ▸ Market Data"
+msgstr "未平倉量輪詢已在 設置 ▸ 行情數據 中關閉"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Open-interest polling is turned off"
+msgstr "未平倉量輪詢已關閉"
+
 
 #: src/service/provider_message.rs
 msgid "Rate limited by the provider"

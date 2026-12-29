@@ -13633,6 +13633,18 @@ msgstr "दर सीमित"
 #: src/service/provider_message.rs
 msgid "{provider} is limiting requests from this computer: wait {seconds} s before asking again"
 msgstr "{provider} इस कंप्यूटर से अनुरोध सीमित कर रहा है: फिर से पूछने से पहले {seconds} सेकंड प्रतीक्षा करें"
+#: src/ui/settings/market_data.rs
+msgid "Poll open-interest data (Binance/Bybit perpetuals only)"
+msgstr "ओपन इंटरेस्ट डे�टा पोल करें (केवल बायनांस/बायबिट परपेचुअल्स)"
+
+#: src/service/provider_message.rs
+msgid "Open-interest polling is turned off in Settings ▸ Market Data"
+msgstr "ओपन इंटरेस्ट पोलिंग को से�टिंग्स � मार्केट डेटा में बंद किया गया है"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Open-interest polling is turned off"
+msgstr "ओपन इंटरेस्ट पोलिंग बंद है"
+
 
 #: src/service/provider_message.rs
 msgid "Rate limited by the provider"

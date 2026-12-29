@@ -120,6 +120,13 @@ pub(super) fn notice(error: &ProviderError) -> Notice {
             tr!("Can't reach {provider}", provider = provider),
             said(),
         ),
+        ErrorKind::OpenInterestOff => Notice {
+            icon: Icon::Triangle,
+            title: tr!("Open-interest polling is turned off"),
+            detail: said(),
+            settings: None,
+            retry: false,
+        },
         ErrorKind::Downloading => failure(
             Icon::Clock,
             tr!("Couldn't load this chart").to_owned(),

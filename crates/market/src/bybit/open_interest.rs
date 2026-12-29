@@ -35,6 +35,12 @@ impl Samples for Bybit {
         from_ms: i64,
         to_ms: i64,
     ) -> Result<Vec<Sample>, ProviderError> {
+        if crate::open_interest::polling_disabled() {
+            return Err(ProviderError::new(
+                super::wire::listing(Market::Perpetual),
+                ErrorKind::OpenInterestOff,
+            ));
+        }
         let market = Market::Perpetual;
         let pair = perpetual.trim_end_matches(".P");
         let category = Category::of(market, pair).name();

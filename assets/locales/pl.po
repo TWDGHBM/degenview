@@ -15047,6 +15047,18 @@ msgstr "Ograniczenie częstotliwości"
 #: src/service/provider_message.rs
 msgid "{provider} is limiting requests from this computer: wait {seconds} s before asking again"
 msgstr "{provider} ogranicza zapytania z tego komputera: odczekaj {seconds} s, zanim zapytasz ponownie"
+#: src/ui/settings/market_data.rs
+msgid "Poll open-interest data (Binance/Bybit perpetuals only)"
+msgstr "Odpytuj dane o otwartej pozycji (tylko wieczne kontrakty Binance/Bybit)"
+
+#: src/service/provider_message.rs
+msgid "Open-interest polling is turned off in Settings ▸ Market Data"
+msgstr "Odpytywanie danych o otwartej pozycji jest wyłączone w Ustawienia ▸ Dane rynkowe"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Open-interest polling is turned off"
+msgstr "Odpytywanie danych o otwartej pozycji jest wyłączone"
+
 
 #: src/service/provider_message.rs
 msgid "Rate limited by the provider"
